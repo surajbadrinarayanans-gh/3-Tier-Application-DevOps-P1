@@ -1,0 +1,31 @@
+version: "3.8"
+
+services:
+
+  database:
+    image: postgres
+    container_name: inventory-db
+    environment:
+      POSTGRES_USER: inventory_user
+      POSTGRES_PASSWORD: inventory_pass
+      POSTGRES_DB: inventory_db
+    volumes:
+      - ./database/init.sql:/docker-entrypoint-initdb.d/init.sql
+    ports:
+      - "5432:5432"
+
+  backend:
+    build: ./backend
+    container_name: inventory-backend
+    ports:
+      - "3001:3001"
+    depends_on:
+      - database
+
+  frontend:
+    build: ./frontend
+    container_name: inventory-frontend
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend

@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Inventory System</title>
+</head>
+
+<body>
+
+<h1>Inventory Products</h1>
+
+<ul id="product-list"></ul>
+
+<h2>Add Product</h2>
+
+<input id="name" placeholder="Product Name">
+<input id="quantity" placeholder="Quantity">
+<input id="price" placeholder="Price">
+
+<button onclick="addProduct()">Add Product</button>
+
+<script>
+
+const API_URL = "http://localhost:3001";
+
+async function loadProducts() {
+  const res = await fetch(API_URL + "/products");
+  const data = await res.json();
+
+  const list = document.getElementById("product-list");
+  list.innerHTML = "";
+
+  data.forEach(p => {
+    const item = document.createElement("li");
+    item.textContent = `${p.name} - Qty: ${p.quantity} - $${p.price}`;
+    list.appendChild(item);
+  });
+}
+
+async function addProduct() {
+
+  const name = document.getElementById("name").value;
+  const quantity = document.getElementById("quantity").value;
+  const price = document.getElementById("price").value;
+
+  await fetch(API_URL + "/products", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ name, quantity, price })
+  });
+
+  loadProducts();
+}
+
+loadProducts();
+
+</script>
+
+</body>
+</html>
